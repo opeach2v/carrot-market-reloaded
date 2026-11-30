@@ -17,6 +17,7 @@ export async function GET(request: NextRequest) {
   accessTokenURL = `${accessTokenURL}?${accessTokenParams}`;
 
   const accessTokenResponse = await fetch(accessTokenURL, {
+    method: "POST",
     headers: {
       Accept: "application/json",
     },
