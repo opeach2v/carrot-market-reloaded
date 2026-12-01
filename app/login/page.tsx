@@ -1,7 +1,6 @@
 "use client";
 
 import SocialLogin from "@/components/social-login";
-import { redirect } from "next/navigation";
 import { useFormState } from "react-dom";
 import { login } from "./actions";
 import Input from "@/components/input";

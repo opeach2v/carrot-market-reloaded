@@ -12,6 +12,8 @@ const publicOnlyUrls: Routes = {
   "/create-account": true,
   "/github/start": true,
   "/github/complete": true,
+  "/github/username": true,
+  "/github/email-conflict": true,
 };
 
 export async function middleware(request: NextRequest) {

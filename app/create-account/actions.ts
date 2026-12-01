@@ -6,10 +6,12 @@ import {
   PASSWORD_REGEX_ERROR,
 } from "@/lib/constants";
 import db from "@/lib/db";
+import { readFormFields } from "@/lib/form";
+import { findUserByEmail, findUserByUsername } from "@/lib/users";
 import { z } from "zod";
 import bcrypt from "bcrypt";
 import { redirect } from "next/navigation";
-import getSession from "@/lib/session";
+import { getUserFromSessionSave } from "@/lib/session";
 
 const checkPasswords = ({
   password,
@@ -39,14 +41,7 @@ const formSchema = z
   })
 
   .superRefine(async ({ username }, ctx) => {
-    const user = await db.user.findUnique({
-      where: {
-        username,
-      },
-      select: {
-        id: true,
-      },
-    });
+    const user = await findUserByUsername(username);
     if (user) {
       ctx.addIssue({
         code: "custom",
@@ -58,14 +53,7 @@ const formSchema = z
     }
   })
   .superRefine(async ({ email }, ctx) => {
-    const user = await db.user.findUnique({
-      where: {
-        email,
-      },
-      select: {
-        id: true,
-      },
-    });
+    const user = await findUserByEmail(email);
     if (user) {
       ctx.addIssue({
         code: "custom",
@@ -81,13 +69,10 @@ const formSchema = z
     path: ["confirm_password"],
   });
 
-export async function createAccount(preState: any, formData: FormData) {
-  const data = {
-    username: formData.get("username"),
-    email: formData.get("email"),
-    password: formData.get("password"),
-    confirm_password: formData.get("confirm_password"),
-  };
+export async function createAccount(_previousState: unknown, formData: FormData) {
+  const data = readFormFields(formData, [
+    "username", "email", "password", "confirm_password",
+  ]);
 
   const result = await formSchema.safeParseAsync(data);
 
@@ -105,11 +90,7 @@ export async function createAccount(preState: any, formData: FormData) {
         id: true,
       },
     });
-    const session = await getSession();
-    //@ts-ignore
-    session.id = user.id;
-    await session.save();
-
+    await getUserFromSessionSave(user.id);
     redirect("/profile");
   }
 }

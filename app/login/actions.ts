@@ -1,47 +1,28 @@
 "use server";
 
-import {
-  PASSWORD_MIN_LENGTH,
-  PASSWORD_REGEX,
-  PASSWORD_REGEX_ERROR,
-} from "@/lib/constants";
 import db from "@/lib/db";
+import { readFormFields } from "@/lib/form";
+import { findUserByEmail } from "@/lib/users";
 import { z } from "zod";
 import bcrypt from "bcrypt";
-import getSession from "@/lib/session";
+import { getUserFromSessionSave } from "@/lib/session";
 import { redirect } from "next/navigation";
-import { email } from "zod/v4";
 
-const checkEmailExists = async (email: string) => {
-  const user = await db.user.findUnique({
-    where: {
-      email,
-    },
-    select: {
-      id: true,
-    },
-  });
-  return Boolean(user);
-};
+const checkEmailExists = async (email: string) => Boolean(await findUserByEmail(email));
 
-const formScheama = z.object({
+const formSchema = z.object({
   email: z
     .string()
     .email()
     .toLowerCase()
     .refine(checkEmailExists, "이 이메일을 사용하는 계정이 존재하지 않습니다"),
   password: z.string(),
-  // .min(PASSWORD_MIN_LENGTH)
-  // .regex(PASSWORD_REGEX, PASSWORD_REGEX_ERROR),
 });
 
-export async function login(preState: any, formData: FormData) {
-  const data = {
-    email: formData.get("email"),
-    password: formData.get("password"),
-  };
+export async function login(_previousState: unknown, formData: FormData) {
+  const data = readFormFields(formData, ["email", "password"]);
 
-  const result = await formScheama.safeParseAsync(data);
+  const result = await formSchema.safeParseAsync(data);
   if (!result.success) {
     return result.error.flatten();
   } else {
@@ -56,9 +37,7 @@ export async function login(preState: any, formData: FormData) {
     });
     const ok = await bcrypt.compare(result.data.password, user!.password ?? "");
     if (ok) {
-      const session = await getSession();
-      session.id = user!.id;
-      await session.save();
+      await getUserFromSessionSave(user!.id);
       redirect("/profile");
     } else {
       return {
@@ -68,7 +47,5 @@ export async function login(preState: any, formData: FormData) {
         },
       };
     }
-    // 유저 로그인
-    // 리다이렉트 /프로필
   }
 }
