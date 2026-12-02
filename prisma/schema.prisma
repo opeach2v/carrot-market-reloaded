@@ -20,7 +20,7 @@ model User {
   password    String?   
   phone       String?   @unique
   github_id   String?   @unique
-  avartar     String?
+  avatar     String?
   created_at  DateTime  @default(now())
   updated_at  DateTime  @updatedAt
   smsCodes    SMSCode[]

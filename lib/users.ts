@@ -10,7 +10,10 @@ export function findUserByUsername(username: string) {
 }
 
 export function findUserByGithubId(githubId: string) {
-  return db.user.findUnique({ where: { github_id: githubId }, select: { id: true } });
+  return db.user.findUnique({
+    where: { github_id: githubId },
+    select: { id: true },
+  });
 }
 
 export function createGithubUser(profile: {
@@ -23,7 +26,7 @@ export function createGithubUser(profile: {
     data: {
       github_id: profile.id,
       username: profile.username,
-      avartar: profile.avatar,
+      avatar: profile.avatar,
       email: profile.email,
     },
     select: { id: true },
@@ -31,5 +34,8 @@ export function createGithubUser(profile: {
 }
 
 export function isUniqueConstraintError(error: unknown) {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === "P2002"
+  );
 }
