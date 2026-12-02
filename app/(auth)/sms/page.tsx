@@ -26,7 +26,8 @@ export default function SMSLogin() {
       <div role="status" aria-live="polite" aria-atomic="true">
         {toastCode && (
           <div className="fixed right-4 top-4 z-50 max-w-[calc(100vw-2rem)] rounded-xl border border-orange-400/30 bg-neutral-800 px-5 py-4 text-white shadow-xl">
-            코드는 <span className="font-bold text-orange-400">{toastCode}</span>입니다
+            코드는{" "}
+            <span className="font-bold text-orange-400">{toastCode}</span>입니다
           </div>
         )}
       </div>

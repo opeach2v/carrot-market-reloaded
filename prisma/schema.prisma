@@ -24,6 +24,7 @@ model User {
   created_at  DateTime  @default(now())
   updated_at  DateTime  @updatedAt
   smsCodes    SMSCode[]
+  products    Product[]
 }
 
 model SMSCode {
@@ -33,4 +34,16 @@ model SMSCode {
   userId      Int       
   created_at  DateTime  @default(now())
   updated_at  DateTime  @updatedAt
+}
+
+model Product {
+  id          Int       @id @default(autoincrement())
+  title       String
+  price       Float
+  photo       String?
+  description String
+  user        User      @relation(fields: [userId], references: [id])
+  userId      Int   
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt    
 }
