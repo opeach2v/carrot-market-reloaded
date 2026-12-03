@@ -5,7 +5,7 @@ interface InputProps {
   type: string;
   placeholder: string;
   required: boolean;
-  errors: string[];
+  errors?: string[];
 }
 
 export default function Input({
