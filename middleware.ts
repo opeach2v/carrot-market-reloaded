@@ -28,6 +28,13 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL("/products", request.url));
     }
   }
+
+  if (request.nextUrl.pathname === "/products/add") {
+    // 작성 페이지는 상품 상세 모달의 인터셉트 대상에서 제외합니다.
+    const headers = new Headers(request.headers);
+    headers.delete("next-url");
+    return NextResponse.next({ request: { headers } });
+  }
 }
 
 export const config = {

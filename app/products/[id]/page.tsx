@@ -52,7 +52,7 @@ export default async function ProductDetailPage({
       <div className="relative aspect-square">
         <Image
           fill
-          src={product.photo || "/default-product-image.png"}
+          src={product.photo ? `${product.photo.replace(/\/+$/, "")}/public` : "/default-product-image.png"}
           alt={product.title}
         />
       </div>

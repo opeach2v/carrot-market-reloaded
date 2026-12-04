@@ -4,29 +4,92 @@ import Button from "@/components/button";
 import Input from "@/components/input";
 import { PhotoIcon } from "@heroicons/react/24/solid";
 import { useState } from "react";
-import { useFormState } from "react-dom";
-import { UploadProduct } from "./actions";
+import { useForm } from "react-hook-form";
+import { getUploadUrl, UploadProduct } from "./actions";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ProductFormType, productSchema } from "./schema";
 
 export default function AddProductPage() {
-  const [state, action] = useFormState(UploadProduct, null);
   const [preview, setPreview] = useState("");
+  const [uploadUrl, setUploadUrl] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [isPreview, setIsPreview] = useState(false);
-  const onImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    setError,
+    clearErrors,
+    formState: { errors },
+  } = useForm<ProductFormType>({
+    resolver: zodResolver(productSchema),
+  });
+
+  const onImageChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const {
       target: { files },
     } = event;
-    if (!files) {
+    if (!files?.length) {
       return;
     }
     const file = files[0];
+    setUploadUrl("");
+    setValue("photo", "");
+    clearErrors("photo");
     const url = URL.createObjectURL(file);
     setPreview(url);
+    setFile(file);
     setIsPreview(true);
+
+    try {
+      const { success, result, errors } = await getUploadUrl();
+      if (!success || !result?.id || !result?.uploadURL?.startsWith("https://upload.imagedelivery.net/")) {
+        setError("photo", { message: errors?.[0]?.message || "업로드 주소를 받지 못했습니다. 사진을 다시 선택해주세요." });
+        return;
+      }
+      setUploadUrl(result.uploadURL);
+      setValue("photo", `https://imagedelivery.net/GttJU6jN1BiqVCiEW9o5aw/${result.id}`);
+    } catch {
+      setError("photo", { message: "업로드 주소 요청에 실패했습니다. 사진을 다시 선택해주세요." });
+    }
+  };
+
+  const onSubmit = handleSubmit(async (data: ProductFormType) => {
+    if (!file || !uploadUrl.startsWith("https://upload.imagedelivery.net/")) {
+      setError("photo", { message: "사진을 선택하고 업로드 주소가 준비된 뒤 제출해주세요." });
+      return;
+    }
+    const cloudflareForm = new FormData();
+    cloudflareForm.append("file", file);
+    try {
+      const response = await fetch(uploadUrl, {
+        method: "POST",
+        body: cloudflareForm,
+      });
+      const uploaded = await response.json();
+      if (!response.ok || !uploaded.success) {
+        setError("photo", { message: uploaded.errors?.[0]?.message || "사진 업로드에 실패했습니다. 사진을 다시 선택해주세요." });
+        return;
+      }
+    } catch {
+      setError("photo", { message: "사진 업로드 요청에 실패했습니다. 사진을 다시 선택해주세요." });
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("title", data.title);
+    formData.append("price", data.price + "");
+    formData.append("description", data.description);
+    formData.append("photo", data.photo);
+    return UploadProduct(formData);
+  });
+  const onValid = async () => {
+    await onSubmit();
   };
 
   return (
     <div>
-      <form action={action} className="flex flex-col gap-5 p-5">
+      <form action={onValid} className="flex flex-col gap-5 p-5">
         <label
           htmlFor="photo"
           className="border-2 aspect-square flex items-center justify-center flex-col text-neutral-300 border-neutral-300 rounded-md border-dashed cursor-pointer bg-center bg-cover"
@@ -46,7 +109,6 @@ export default function AddProductPage() {
               <PhotoIcon className="w-20" />
               <div className="text-neural-400 text-sm">
                 사진을 추가해주세요.
-                {state?.fieldErrors.photo}
               </div>
             </>
           )}
@@ -59,31 +121,29 @@ export default function AddProductPage() {
           accept="image/*"
           className="hidden"
         />
-        {state?.fieldErrors.photo?.map((error, index) => (
-          <span key={index} className="text-red-500 font-medium">
-            {error}
-          </span>
-        ))}
+        {errors.photo?.message ? (
+          <span className="text-red-500 font-medium">{errors.photo.message}</span>
+        ) : null}
         <Input
           type="text"
-          name="title"
           required
           placeholder="제목"
-          errors={state?.fieldErrors.title}
+          {...register("title")}
+          errors={[errors.title?.message ?? ""]}
         />
         <Input
           type="number"
-          name="price"
           required
           placeholder="가격"
-          errors={state?.fieldErrors.price}
+          {...register("price")}
+          errors={[errors.price?.message ?? ""]}
         />
         <Input
-          name="description"
           required
           placeholder="자세한 설명"
           type="text"
-          errors={state?.fieldErrors.description}
+          {...register("description")}
+          errors={[errors.description?.message ?? ""]}
         />
         <Button text="작성완료" />
       </form>

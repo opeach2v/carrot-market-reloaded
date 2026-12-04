@@ -23,7 +23,7 @@ export default function ListProduct({
         {photo ? (
           <Image
             fill
-            src={photo}
+            src={`${photo.replace(/\/+$/, "")}/avatar`}
             alt={title}
             quality={100}
             className="object-cover"
