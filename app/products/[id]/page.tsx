@@ -31,6 +31,13 @@ async function getProduct(id: number) {
   return product;
 }
 
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  const product = await getProduct(Number(params.id));
+  return {
+    title: product?.title,
+  };
+}
+
 export default async function ProductDetailPage({
   params,
 }: {
@@ -52,7 +59,11 @@ export default async function ProductDetailPage({
       <div className="relative aspect-square">
         <Image
           fill
-          src={product.photo ? `${product.photo.replace(/\/+$/, "")}/public` : "/default-product-image.png"}
+          src={
+            product.photo
+              ? `${product.photo.replace(/\/+$/, "")}/public`
+              : "/default-product-image.png"
+          }
           alt={product.title}
         />
       </div>
