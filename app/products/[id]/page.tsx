@@ -1,18 +1,20 @@
 import db from "@/lib/db";
-import getSession from "@/lib/session";
 import { formatToWon } from "@/lib/utils";
-import { UserIcon } from "@heroicons/react/24/solid";
+import { ArrowLeftIcon, UserIcon } from "@heroicons/react/24/solid";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ProductMenu from "@/components/product-menu";
+import getSession from "@/lib/session";
 
-async function getIsOwner(userId: number) {
-  const session = await getSession();
-  if (!session.id) {
-    return false;
-  }
-  return session.id === userId;
-}
+// async function getIsOwner(_userId: number) {
+//   // const session = await getSession();
+//   // if (session.id) {
+//   //   return session.id === userId;
+//   // }
+
+//   return false;
+// }
 
 async function getProduct(id: number) {
   const product = await db.product.findUnique({
@@ -52,7 +54,7 @@ export default async function ProductDetailPage({
     return notFound();
   }
 
-  const isOwner = await getIsOwner(product.userId);
+  const session = await getSession();
 
   return (
     <div>
@@ -65,10 +67,19 @@ export default async function ProductDetailPage({
               : "/default-product-image.png"
           }
           alt={product.title}
+          className="object-cover"
+          sizes="(max-width: 640px) 100vw, 640px"
         />
+        <Link
+          href="/products"
+          aria-label="상품 목록으로 돌아가기"
+          className="absolute left-4 top-4 z-10 flex size-10 items-center justify-center rounded-full bg-black/50 text-white transition-colors hover:bg-black/70"
+        >
+          <ArrowLeftIcon className="size-6" />
+        </Link>
       </div>
       <div className="flex p-5 items-center gap-3 border-b border-neutral-600">
-        <div className="size-10 overflow-hidden rounded-full">
+        <div className="size-10 shrink-0 overflow-hidden rounded-full">
           {product.user.avatar !== null ? (
             <Image
               src={product.user.avatar}
@@ -81,9 +92,10 @@ export default async function ProductDetailPage({
             <UserIcon />
           )}
         </div>
-        <div className="flex flex-col gap-1">
-          <h3>{product.user.username}</h3>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h3 className="truncate">{product.user.username}</h3>
         </div>
+        {session.id === product.userId ? <ProductMenu id={id} /> : null}
       </div>
       <div className="p-5">
         <h1 className="text-2xl font-semibold">{product.title}</h1>
@@ -93,11 +105,6 @@ export default async function ProductDetailPage({
         <span className="font-semibold text-lg">
           {formatToWon(product.price)}원
         </span>
-        {isOwner ? (
-          <button className="bg-red-500 px-5 py-2.5 rounded-md text-white font-semibold">
-            Delete Product
-          </button>
-        ) : null}
         <Link
           href=""
           className="bg-orange-500 px-5 py-2.5 rounded-md text-white font-semibold"
@@ -107,4 +114,15 @@ export default async function ProductDetailPage({
       </div>
     </div>
   );
+}
+
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  const products = await db.product.findMany({
+    select: {
+      id: true,
+    },
+  });
+  return products.map((product) => ({ id: product.id + "" }));
 }

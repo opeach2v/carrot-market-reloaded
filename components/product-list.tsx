@@ -7,14 +7,21 @@ import { getMoreProducts } from "@/app/(tab)/products/actions";
 
 interface ProductListProps {
   InitialProducts: InitialProducts;
+  currentUserId?: number;
 }
 
-export default function ProductList({ InitialProducts }: ProductListProps) {
+export default function ProductList({ InitialProducts, currentUserId }: ProductListProps) {
   const [products, setProducts] = useState(InitialProducts);
   const [isLoading, setIsLoading] = useState(false);
   const [page, setPage] = useState(0);
   const [isLastPage, setIsLastPage] = useState(false);
   const trigger = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    setProducts(InitialProducts);
+    setPage(0);
+    setIsLastPage(false);
+  }, [InitialProducts]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -53,7 +60,7 @@ export default function ProductList({ InitialProducts }: ProductListProps) {
   return (
     <div className="flex flex-col gap-5 p-5">
       {products.map((product) => (
-        <ListProduct key={product.id} {...product} />
+        <ListProduct key={product.id} {...product} isOwner={currentUserId === product.userId} />
       ))}
 
       {!isLastPage ? (

@@ -28,7 +28,7 @@ export default async function Modal({ params }: { params: { id: string } }) {
   return (
     <div className="absolute w-full h-full z-50 flex items-center justify-center bg-black bg-opacity-70 left-0 top-0">
       <CloseButton />
-      <div className="max-w-screen-sm h-1/2 w-2/3 flex flex-col gap-3 justify-center bg-neutral-800 p-3 rounded-md">
+      <a href={`/products/${id}`} aria-label={`${product.title} 상세 페이지로 이동`} className="text-white max-w-screen-sm h-1/2 w-2/3 flex flex-col gap-3 justify-center bg-neutral-800 p-3 rounded-md">
         <div className="relative aspect-square max-w-full overflow-hidden bg-neutral-700 text-neutral-200 rounded-md flex justify-center items-center">
           {!product.photo ? (
             <PhotoIcon className="h-28" />
@@ -54,7 +54,7 @@ export default async function Modal({ params }: { params: { id: string } }) {
             {formatToWon(product.price)}원
           </span>
         </div>
-      </div>
+      </a>
     </div>
   );
 }

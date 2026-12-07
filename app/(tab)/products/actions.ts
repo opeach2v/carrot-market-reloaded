@@ -10,6 +10,7 @@ export async function getMoreProducts(page: number) {
       created_at: true,
       photo: true,
       id: true,
+      userId: true,
     },
     skip: page * 1,
     take: 1,

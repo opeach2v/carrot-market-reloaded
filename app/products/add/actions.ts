@@ -4,6 +4,7 @@ import db from "@/lib/db";
 import getSession from "@/lib/session";
 import { redirect } from "next/navigation";
 import { productSchema } from "./schema";
+import { revalidateTag } from "next/cache";
 
 export async function UploadProduct(formData: FormData) {
   const data = {
@@ -35,6 +36,8 @@ export async function UploadProduct(formData: FormData) {
           id: true,
         },
       });
+
+      revalidateTag("home-products");
       redirect(`/products/${product.id}`);
     }
   }
