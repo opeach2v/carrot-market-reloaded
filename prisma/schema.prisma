@@ -25,6 +25,9 @@ model User {
   updated_at  DateTime  @updatedAt
   smsCodes    SMSCode[]
   products    Product[]
+  post        Post[]
+  comments Comment[]
+  likes Like[]
 }
 
 model SMSCode {
@@ -42,8 +45,46 @@ model Product {
   price       Float
   photo       String?
   description String
-  user        User      @relation(fields: [userId], references: [id])
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId      Int   
   created_at  DateTime  @default(now())
   updated_at  DateTime  @updatedAt    
+}
+
+model Post {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  views       Int       @default(0)
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt    
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      Int   
+
+  comments Comment[]
+  likes Like[]
+}
+
+model Comment {
+  id          Int       @id @default(autoincrement())
+  payload     String
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt    
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      Int
+  post        Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId      Int
+}
+
+model Like {
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt    
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      Int
+  post        Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId      Int
+
+  @@id(name: "id", [userId, postId])
 }
