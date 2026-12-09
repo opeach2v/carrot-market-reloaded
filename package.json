@@ -12,6 +12,7 @@
     "@heroicons/react": "^2.2.0",
     "@hookform/resolvers": "^7.0.10",
     "@prisma/client": "^5.22.0",
+    "@supabase/supabase-js": "^2.120.0",
     "@types/bcrypt": "^6.0.0",
     "bcrypt": "^6.0.0",
     "iron-session": "^9.1.1",

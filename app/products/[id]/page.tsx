@@ -3,18 +3,9 @@ import { formatToWon } from "@/lib/utils";
 import { ArrowLeftIcon, UserIcon } from "@heroicons/react/24/solid";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import ProductMenu from "@/components/product-menu";
 import getSession from "@/lib/session";
-
-// async function getIsOwner(_userId: number) {
-//   // const session = await getSession();
-//   // if (session.id) {
-//   //   return session.id === userId;
-//   // }
-
-//   return false;
-// }
 
 async function getProduct(id: number) {
   const product = await db.product.findUnique({
@@ -55,6 +46,28 @@ export default async function ProductDetailPage({
   }
 
   const session = await getSession();
+
+  const createChatRoom = async () => {
+    "use server";
+    const room = await db.chatRoom.create({
+      data: {
+        users: {
+          connect: [
+            {
+              id: product.userId,
+            },
+            {
+              id: session.id,
+            },
+          ],
+        },
+      },
+      select: {
+        id: true,
+      },
+    });
+    redirect(`/chats/${room.id}`);
+  };
 
   return (
     <div>
@@ -105,12 +118,11 @@ export default async function ProductDetailPage({
         <span className="font-semibold text-lg">
           {formatToWon(product.price)}원
         </span>
-        <Link
-          href=""
-          className="bg-orange-500 px-5 py-2.5 rounded-md text-white font-semibold"
-        >
-          채팅하기
-        </Link>
+        <form action={createChatRoom}>
+          <button className="bg-orange-500 px-5 py-2.5 rounded-md text-white font-semibold">
+            채팅하기
+          </button>
+        </form>
       </div>
     </div>
   );
