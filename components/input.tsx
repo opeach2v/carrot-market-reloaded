@@ -4,17 +4,16 @@ import { forwardRef, InputHTMLAttributes } from "react";
 
 interface InputProps {
   name?: string;
-  type: string;
+  type?: string;
   placeholder: string;
   required: boolean;
   errors?: string[];
 }
 
-const Input = forwardRef<HTMLInputElement, InputProps & InputHTMLAttributes<HTMLInputElement>>(function Input({
-  name,
-  errors = [],
-  ...rest
-}, ref) {
+const Input = forwardRef<
+  HTMLInputElement,
+  InputProps & InputHTMLAttributes<HTMLInputElement>
+>(function Input({ name, errors = [], ...rest }, ref) {
   return (
     <div className="flex flex-col gap-2">
       <input
